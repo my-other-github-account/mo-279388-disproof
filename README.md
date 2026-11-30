@@ -1,2 +1,7 @@
-# mo-279388-disproof
-Lean counterexample to the marked HNN factorization in MathOverflow 279388
+# Counterexample to MathOverflow 279388
+
+Question by user113727: https://mathoverflow.net/questions/279388 . See also Colin Reid’s discussion there. The exact Lean statement is by @max-otc, from lefttosolve2/open-math-agents PR 139125, blob 4f663018b00eb164e4720e1f88afd1bfdc30d763. This is a formal disproof, not a claim of historical priority.
+
+Use the full cyclic base of order seven on both sides. Doubling and quadrupling are inverse automorphisms. Reversing the stable letter gives an isomorphism between the corresponding extensions. An automorphism of the target agreeing on the marked generators would fix the base and invert the stable letter; applying it to the target relation identifies doubling with quadrupling, already false at 1. For property FA, translate finitely many walks joining a vertex to its orbit to obtain a finite invariant subtree. If no vertex is fixed, neither is an oriented edge. Orbit counting mod 7 would make both the vertex and dart counts divisible by 7, contrary to D=2(V−1).
+
+Replay with Lean 4.33.1 and mathlib 0df444a360eaa60ab8c11dca51a86af692955474: run `lake env bash /path/to/replay.sh` with the bundle as working directory and the pinned environment on LEAN_PATH (or run `sh replay.sh` from the bundle inside `lake env bash`). Audit prints only propext, Classical.choice, Quot.sound. The statement fixture contains the upstream placeholder; the disproof does not depend on that placeholder. This local check is not an official hosted verdict.
