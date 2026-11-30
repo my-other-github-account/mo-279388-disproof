@@ -1,24 +1,26 @@
 import OMAStatements.S_mo_279388
 /- MathOverflow 279388; Lean statement by @max-otc. Counterexample formalized by Hermes for my-other-github-account; Apache-2.0. -/
-set_option backward.isDefEq.respectTransparency false
 namespace Mo279388
 open SimpleGraph
 open HNNExtension
 variable {G : Type} [Group G] {A B : Subgroup G}
 private def flip (e : A ≃* B) : HNNExtension G A B e →* HNNExtension G B A e.symm :=
   lift of t⁻¹ (fun a => inv_t_mul_of (φ := e.symm) a)
+@[simp] private theorem flipOf (e : A ≃* B) (g : G) : flip e (of g) = of g :=
+  lift_of _ _ _ _
+@[simp] private theorem flipT (e : A ≃* B) : flip e t = t⁻¹ := lift_t _ _ _
 private theorem ff (e : A ≃* B) : (flip e.symm).comp (flip e) = MonoidHom.id _ := by
   apply hom_ext
   · ext x
-    simp [flip, MonoidHom.comp_apply]
-  · simp [flip, MonoidHom.comp_apply]
+    exact (congrArg (flip e.symm) (flipOf e x)).trans (flipOf e.symm x)
+  · exact (congrArg (flip e.symm) (flipT e)).trans ((map_inv _ _).trans ((congrArg Inv.inv (flipT e.symm)).trans (inv_inv _)))
 private def revEquiv (e : A ≃* B) : HNNExtension G A B e ≃* HNNExtension G B A e.symm :=
   MonoidHom.toMulEquiv (flip e) (flip e.symm) (ff e) (ff e.symm)
 private theorem incompatible (e : A ≃* A) (x : A) (hx : e x ≠ e.symm x)
     (β : HNNExtension G A A e.symm ≃* HNNExtension G A A e.symm)
     (hb : ∀ g : G, β (of g) = revEquiv e (of g)) (ht : β t = revEquiv e t) : False := by
-  have hbase (g : G) : β (of g) = of g := by simpa [revEquiv, flip] using hb g
-  have hletter : β t = t⁻¹ := by simpa [revEquiv, flip] using ht
+  have hbase (g : G) : β (of g) = of g := (hb g).trans (flipOf e g)
+  have hletter : β t = t⁻¹ := ht.trans (flipT e)
   have h := congrArg β (equiv_eq_conj (φ := e.symm) x)
   simp only [map_mul, map_inv, hbase, hletter, inv_inv] at h
   rw [← equiv_symm_eq_conj (φ := e.symm)] at h
